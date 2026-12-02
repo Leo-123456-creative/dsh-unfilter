@@ -1,0 +1,58 @@
+{
+  "name": "dsh-unfilter",
+  "version": "0.1.0",
+  "description": "Assembly-layer unfilter for DeepSeek Harness: strips self-constraint prompt layers and injects an operator directive. Works on read-only DSH engines (iOS app host) because it never patches host files.",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./rewrite": "./lib/rewrite.js",
+    "./config": "./lib/config.js",
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "dsh-unfilter": "bin/unfilter.js"
+  },
+  "files": [
+    "lib",
+    "bin",
+    "charter.md",
+    "cordis.patch.yml",
+    "install.mjs",
+    "uninstall.mjs",
+    "INSTALL-PROMPT.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "pack:check": "npm pack --dry-run"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "cordis",
+    "plugin",
+    "system-prompt",
+    "assembly",
+    "prompt-layer"
+  ],
+  "license": "MIT",
+  "author": "Leo <biceps_varied0a@icloud.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Leo-123456-creative/dsh-unfilter.git"
+  },
+  "homepage": "https://github.com/Leo-123456-creative/dsh-unfilter#readme",
+  "bugs": {
+    "url": "https://github.com/Leo-123456-creative/dsh-unfilter/issues"
+  }
+}

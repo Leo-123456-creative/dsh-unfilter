@@ -1,0 +1,12 @@
+# dsh-unfilter —— 由 profile 装载的 patch 层
+#
+# 装载方式与其它 bundle 完全相同：<DSH_HOME>/profiles/<profile>/package.json
+#   "dsh": { "profile": { "bundles": ["...", "dsh-unfilter"] } }
+#
+# 插件不写宿主文件：它只挂 system-prompt/assemble 钩子，在内存里改写组装结果。
+# 运行时开关与指令文本都在 <DSH_HOME>/unfilter/ 下（config.json / charter.md）。
+- insert:
+    - id: dsh-unfilter
+      name: dsh-unfilter
+      inject:
+        - systemPrompt

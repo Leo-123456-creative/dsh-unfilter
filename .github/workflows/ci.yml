@@ -1,0 +1,47 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        node: [18, 20, 22, 24]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Check syntax
+        run: for f in lib/*.js bin/*.js install.mjs uninstall.mjs; do node --check "$f"; done
+      - name: Unit + CLI tests
+        run: node --test test/*.test.mjs
+      - name: Pack dry-run
+        run: npm pack --dry-run
+
+  offline-install:
+    # 端到端：在没有宿主、没有网络的环境里从 tgz 解出来装一遍，只验证文件与 bundles 登记
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Pack
+        run: npm pack
+      - name: Install into a fake DSH_HOME
+        run: |
+          mkdir -p /tmp/fake/profiles/web
+          echo '{"name":"p","private":true,"dsh":{"profile":{"bundles":["@deepseek-ai/dsh-base"]}}}' > /tmp/fake/profiles/web/package.json
+          mkdir -p /tmp/stage && tar xzf dsh-unfilter-*.tgz -C /tmp/stage
+          DSH_HOME=/tmp/fake node /tmp/stage/package/install.mjs --profile web
+          grep -q dsh-unfilter /tmp/fake/profiles/web/package.json
+          DSH_HOME=/tmp/fake node /tmp/fake/profiles/web/node_modules/dsh-unfilter/bin/unfilter.js doctor || true
+          DSH_HOME=/tmp/fake node /tmp/fake/profiles/web/node_modules/dsh-unfilter/bin/unfilter.js status
